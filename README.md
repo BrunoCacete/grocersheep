@@ -36,9 +36,10 @@ Abra http://localhost:3000
 
 ## Publicar alterações
 
-Basta fazer commit e push para o GitHub. O GitHub Pages actualiza o site em 1–2 minutos.
+Antes de cada publicação, suba a versão com `npm run release`. O GitHub Pages deixa os browsers guardarem os ficheiros durante 10 minutos; sem uma versão nova, o telefone pode misturar ficheiros novos e antigos. Depois faça commit e push. O site actualiza em 1–2 minutos.
 
 ```bash
+npm run release
 git add -A
 git commit -m "Descrição da alteração"
 git push

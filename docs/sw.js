@@ -1,15 +1,22 @@
 // Service worker: lets GrocerSheep be installed and open quickly, even with a weak signal in
-// the shop. App files are network-first (fresh when online, cached copy when offline).
+// the shop. When online, every app file is re-checked with the server (so an update is never
+// mixed with old files); the cached copy is only used when offline.
 // Calls to Apify (prices, sync) go to another site and are never cached here.
-const CACHE = 'grocersheep-v5';
+// VERSION is raised by "npm run release" on every publish.
+const VERSION = 7;
+const CACHE = `grocersheep-v${VERSION}`;
 const SHELL = [
-  './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
-  'js/stores.js', 'js/units.js', 'js/demo.js', 'js/apify.js',
+  './', 'styles.css?v=7', 'app.js?v=7', 'manifest.webmanifest',
+  'js/stores.js?v=7', 'js/units.js?v=7', 'js/demo.js?v=7', 'js/apify.js?v=7',
   'img/logo-icon.png', 'img/logo-full.jpg', 'img/icon-192.png',
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -25,7 +32,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
 
   e.respondWith(
-    fetch(e.request)
+    // "no-cache" = always ask the server whether the file changed (cheap when it hasn't).
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
@@ -33,6 +41,7 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request).then((hit) => hit || caches.match('./'))),
+      .catch(() => caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' })
+        .then((hit) => hit || caches.match('./'))),
   );
 });
