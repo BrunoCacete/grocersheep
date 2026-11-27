@@ -1,0 +1,64 @@
+# 🐑 GrocerSheep
+
+Lista de compras que encontra o preço mais barato de cada produto no **Tesco**, **Asda**, **Morrisons** e **Sainsbury's**.
+
+Developed by **Chlozh Digital**.
+
+## Funcionalidades
+
+- **Pesquisa** em simultâneo nos 4 supermercados, com filtro por loja.
+- **Ordenação** por preço ou por preço unitário (£/kg, £/litre, por unidade).
+- **Selecção** com caixa de verificação e botão "Add to list".
+- **Lista de compras** com separadores por loja (All / Tesco / Sainsbury's / Asda / Morrisons). Tem quantidades, opção de marcar como comprado, subtotal por loja e total.
+- **Cartões de fidelização**: Tesco Clubcard, Nectar (Sainsbury's), Asda Rewards e Morrisons More Card. Os preços com cartão são aplicados automaticamente.
+- **Sincronização** dos cartões e da lista entre telefone e PC, através da sua conta Apify.
+- **Instalável no telefone** (PWA): ícone no ecrã inicial e ecrã inteiro.
+
+## Como funciona
+
+A app é um site estático: tudo corre no browser, sem servidor próprio. Está publicada no **GitHub Pages**, a partir da pasta `docs/`.
+
+- **Preços reais:** o browser chama directamente o actor Apify [`yappman/uk-supermarket-price-scraper`](https://apify.com/yappman/uk-supermarket-price-scraper). Os sites dos supermercados bloqueiam pedidos automáticos, por isso a recolha passa pelo Apify.
+- **"Conta":** na página **Account** cola-se o token Apify, uma vez em cada aparelho. Fica guardado só nesse browser e **nunca vai para o GitHub**.
+- **Sincronização:** os cartões e a lista ficam num armazenamento privado chamado `grocersheep` na sua conta Apify (Storage → Key-value stores).
+- **Sem token ligado:** a app usa um catálogo de demonstração, com preços fictícios.
+
+**Custo:** cerca de $0.10 por pesquisa nova às 4 lojas. Os resultados ficam em cache no aparelho durante 1 hora, por isso repetir a mesma pesquisa não custa nada. A sincronização é praticamente gratuita.
+
+## Testar no PC
+
+```bash
+npm install
+npm start
+```
+
+Abra http://localhost:3000
+
+## Publicar alterações
+
+Basta fazer commit e push para o GitHub. O GitHub Pages actualiza o site em 1–2 minutos.
+
+```bash
+git add -A
+git commit -m "Descrição da alteração"
+git push
+```
+
+## Estrutura
+
+```
+docs/                     o site (publicado pelo GitHub Pages)
+  index.html, styles.css
+  app.js                  interface e lógica da app
+  js/apify.js             preços reais + sincronização via Apify
+  js/demo.js              catálogo de demonstração
+  js/units.js             preços unitários (£/kg, £/litre…)
+  js/stores.js            supermercados e cartões
+  sw.js, manifest.webmanifest, img/   instalação no telefone (PWA) e ícones
+server.js                 servidor local só para pré-visualização
+Img/Logo.jpeg             logo original
+```
+
+## Logo
+
+O original está em `Img/Logo.jpeg`. A app usa versões geradas a partir dele, em `docs/img/`: o emblema recortado, o logo completo reduzido e os ícones da app. Se mudar o logo, estas versões têm de ser geradas outra vez.

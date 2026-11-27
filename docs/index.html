@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GrocerSheep</title>
+  <meta name="description" content="Find the cheapest price at Tesco, Asda, Morrisons and Sainsbury's.">
+  <meta name="author" content="Chlozh Digital">
+  <meta name="theme-color" content="#1B6B45">
+  <link rel="icon" type="image/png" href="img/icon-192.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GrocerSheep">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/search" aria-label="GrocerSheep — home">
+      <img src="img/logo-icon.png" alt="" width="44" height="44">
+      <span>GrocerSheep</span>
+    </a>
+    <nav class="tabs-nav" aria-label="Main">
+      <a href="#/search" data-nav="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Search</span>
+      </a>
+      <a href="#/list" data-nav="list">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
+        <span>List</span><em id="list-count" class="badge hidden">0</em>
+      </a>
+      <a href="#/account" data-nav="account">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        <span id="account-label">Account</span>
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SEARCH -->
+    <section id="view-search" class="view">
+      <div class="hero">
+        <img class="hero-logo" src="img/logo-full.jpg" alt="GrocerSheep — Smart Savings, Every Shop" width="720" height="630">
+        <div class="hero-body">
+          <h1>Find the lowest price</h1>
+          <p>Compare Tesco, Asda, Morrisons and Sainsbury's in a single search.</p>
+          <form id="search-form" class="search" role="search">
+            <input id="q" type="search" placeholder="e.g. semi skimmed milk, eggs, bread…" autocomplete="off" required>
+            <button type="submit" class="btn primary">Search</button>
+          </form>
+          <div id="store-filters" class="chips" aria-label="Supermarkets to include"></div>
+        </div>
+      </div>
+
+      <div id="provider-note" class="note hidden"></div>
+      <div id="card-hint" class="note info hidden"></div>
+
+      <div id="results-head" class="results-head hidden">
+        <h2 id="results-title"></h2>
+        <div class="results-tools">
+          <div class="sort" role="group" aria-label="Sort by">
+            <span class="sort-label">Sort by</span>
+            <button type="button" data-sort="price" aria-pressed="true">Price</button>
+            <button type="button" data-sort="unit" aria-pressed="false">Unit price</button>
+          </div>
+          <label class="check-all"><input type="checkbox" id="select-all"> Select all</label>
+        </div>
+      </div>
+      <p id="sort-note" class="sort-note hidden"></p>
+      <ol id="results" class="results"></ol>
+      <div id="results-empty" class="empty hidden"></div>
+
+      <div id="add-bar" class="add-bar hidden">
+        <span id="add-summary"></span>
+        <button id="add-btn" class="btn primary">Add to list</button>
+      </div>
+    </section>
+
+    <!-- LIST -->
+    <section id="view-list" class="view hidden">
+      <div class="list-header">
+        <h1>My shopping list</h1>
+        <div class="list-actions">
+          <button id="clear-checked" class="btn ghost small">Remove ticked items</button>
+          <button id="clear-all" class="btn ghost small danger">Clear list</button>
+        </div>
+      </div>
+      <div id="store-tabs" class="store-tabs" role="tablist"></div>
+      <div id="list-body"></div>
+      <div id="list-totals" class="totals hidden"></div>
+      <p id="list-guest-note" class="note info hidden">Your list is only saved on this device. <a href="#/account">Connect your Apify account</a> to keep it in sync between your phone and computer.</p>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section id="view-account" class="view hidden">
+      <h1>Account</h1>
+
+      <div id="connect-box" class="card">
+        <h2>Connect your Apify account</h2>
+        <p class="muted">GrocerSheep uses your Apify account to fetch live prices from the supermarkets and to keep your loyalty cards and shopping list in sync across your devices. Your token stays on this device only.</p>
+        <form id="connect-form" novalidate>
+          <label class="field">Apify API token
+            <input name="token" type="password" autocomplete="off" spellcheck="false" placeholder="apify_api_…" required>
+          </label>
+          <p class="muted small">Find it at <a href="https://console.apify.com/settings/integrations" target="_blank" rel="noopener">console.apify.com → Settings → API &amp; Integrations</a>.</p>
+          <p id="connect-error" class="form-error" role="alert"></p>
+          <button type="submit" class="btn primary" id="connect-submit">Connect</button>
+        </form>
+      </div>
+
+      <div id="connected-box" class="card hidden">
+        <div class="profile-head">
+          <div>
+            <h2 id="connected-name"></h2>
+            <p id="sync-status" class="muted"></p>
+          </div>
+          <button id="disconnect" class="btn ghost small">Disconnect</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Loyalty cards</h2>
+      <p class="muted">Add your cards to see member prices (Clubcard Prices, Nectar Prices, etc.) applied automatically, with results sorted by those prices.</p>
+      <div id="cards" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <footer class="credits">
+    <p>GrocerSheep · Developed by <strong>Chlozh Digital</strong></p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

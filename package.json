@@ -1,0 +1,17 @@
+{
+  "name": "grocersheep",
+  "version": "1.0.0",
+  "description": "GrocerSheep - shopping list that finds the cheapest price at Tesco, Asda, Morrisons and Sainsbury's. Developed by Chlozh Digital.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "author": "Chlozh Digital",
+  "private": true
+}

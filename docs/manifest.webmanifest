@@ -1,0 +1,21 @@
+{
+  "name": "GrocerSheep",
+  "short_name": "GrocerSheep",
+  "description": "Find the cheapest price at Tesco, Asda, Morrisons and Sainsbury's. Developed by Chlozh Digital.",
+  "lang": "en-GB",
+  "id": "./",
+  "start_url": "./#/search",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF7EA",
+  "theme_color": "#1B6B45",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My shopping list", "url": "./#/list", "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
