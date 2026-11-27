@@ -1,7 +1,7 @@
 // Service worker: lets GrocerSheep be installed and open quickly, even with a weak signal in
 // the shop. App files are network-first (fresh when online, cached copy when offline).
 // Calls to Apify (prices, sync) go to another site and are never cached here.
-const CACHE = 'grocersheep-v4';
+const CACHE = 'grocersheep-v5';
 const SHELL = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'js/stores.js', 'js/units.js', 'js/demo.js', 'js/apify.js',

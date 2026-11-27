@@ -270,18 +270,18 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--primary); 
 /* The shopping list rises from behind the sheep and the coin once the sheep arrives.
    The wrapper hides the paper until it climbs out, with a soft fade at the bottom. */
 .splash-list-wrap {
-  position: absolute; left: 118px; top: -86px; width: 190px; height: 222px; overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
-  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  position: absolute; left: 128px; top: -62px; width: 150px; height: 196px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent);
+  mask-image: linear-gradient(to bottom, #000 85%, transparent);
 }
 .splash-list {
-  position: absolute; left: 26px; top: 14px; width: 112px; height: auto;
+  position: absolute; left: 34px; top: 12px; width: 78px; height: auto;
   transform: rotate(8deg);
   filter: drop-shadow(0 2px 3px rgba(80, 60, 20, .15));
-  animation: list-rise .65s cubic-bezier(.34, 1.45, .5, 1) 1.45s both;
+  animation: list-slide .8s cubic-bezier(.2, .8, .25, 1) 1.45s both;
 }
-@keyframes list-rise {
-  from { transform: translateY(210px) rotate(2deg); }
+@keyframes list-slide {
+  from { transform: translateY(175px) rotate(8deg); }
   to { transform: translateY(0) rotate(8deg); }
 }
 
