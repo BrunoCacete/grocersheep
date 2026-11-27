@@ -679,7 +679,18 @@ function bindEvents() {
 }
 
 // ================= Start-up =================
+// The opening animation runs on CSS alone; this lets a tap skip it and removes it when done.
+function setupSplash() {
+  const splash = $('#splash');
+  if (!splash) return;
+  splash.addEventListener('click', () => splash.classList.add('skip'));
+  splash.addEventListener('animationend', (e) => {
+    if (e.target === splash && e.animationName === 'splash-out') splash.remove();
+  });
+}
+
 function init() {
+  setupSplash();
   state.stores = (state.stores || STORE_IDS).filter((s) => STORE_IDS.includes(s));
   if (!state.stores.length) state.stores = [...STORE_IDS];
   bindEvents();
