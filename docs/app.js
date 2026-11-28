@@ -1,9 +1,10 @@
 // GrocerSheep — runs entirely in the browser (static hosting, e.g. GitHub Pages).
 // Developed by Chlozh Digital.
-import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=7';
-import { unitText } from './js/units.js?v=7';
-import { searchDemo } from './js/demo.js?v=7';
-import * as apify from './js/apify.js?v=7';
+import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=8';
+import { unitText } from './js/units.js?v=8';
+import { searchDemo } from './js/demo.js?v=8';
+import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=8';
+import * as apify from './js/apify.js?v=8';
 
 // ================= Storage helpers =================
 const LS = {
@@ -41,7 +42,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+  toast._t = setTimeout(() => t.classList.remove('show'), Math.max(2600, msg.length * 60));
 }
 
 // ================= Profile (cards + list) and sync =================
@@ -547,6 +548,11 @@ function bindEvents() {
     if (q) { $('#q').blur(); search(q); }
   });
 
+  if (canScan()) {
+    $('#scan-btn').classList.remove('hidden');
+    $('#scan-btn').addEventListener('click', startScan);
+  }
+
   $('#results').addEventListener('click', (e) => {
     if (e.target.closest('a')) return;
     const li = e.target.closest('.item');
@@ -676,6 +682,36 @@ function bindEvents() {
     saveProfile();
     renderAccount();
   });
+}
+
+// ================= Barcode scanning =================
+// Camera → barcode → product name (Open Food Facts) → normal search across the shops.
+let scanning = false;
+async function startScan() {
+  if (scanning) return;
+  scanning = true;
+  try {
+    const code = await scanBarcode({
+      overlay: $('#scanner'), video: $('#scanner-video'),
+      status: $('#scanner-status'), cancel: $('#scanner-cancel'),
+    });
+    if (!code) return;
+    toast('Barcode read. Looking up the product…');
+    const product = await lookupBarcode(code);
+    if (!product) {
+      toast(`Product ${code} isn't in the database. Type its name instead.`);
+      $('#q').value = '';
+      $('#q').focus();
+      return;
+    }
+    $('#q').value = product.query;
+    toast(`Found: ${product.name}`);
+    search(product.query);
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    scanning = false;
+  }
 }
 
 // ================= Start-up =================

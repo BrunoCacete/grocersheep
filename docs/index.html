@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <!-- Opening animation: the sheep runs in from the left while the coin spins. Tap to skip. -->
@@ -135,7 +135,13 @@
           <p>Compare Tesco, Asda, Morrisons and Sainsbury's in a single search.</p>
           <form id="search-form" class="search" role="search">
             <input id="q" type="search" placeholder="e.g. semi skimmed milk, eggs, bread…" autocomplete="off" required>
-            <button type="submit" class="btn primary">Search</button>
+            <div class="search-btns">
+              <button type="button" id="scan-btn" class="btn ghost scan-btn hidden" aria-label="Scan a barcode">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+                <span>Scan</span>
+              </button>
+              <button type="submit" class="btn primary">Search</button>
+            </div>
           </form>
           <div id="store-filters" class="chips" aria-label="Supermarkets to include"></div>
         </div>
@@ -217,7 +223,16 @@
     <p>GrocerSheep · Developed by <strong>Chlozh Digital</strong></p>
   </footer>
 
+  <div id="scanner" class="scanner hidden" role="dialog" aria-modal="true" aria-label="Scan a barcode">
+    <video id="scanner-video" playsinline muted autoplay></video>
+    <div class="scanner-frame" aria-hidden="true"><span class="scanner-line"></span></div>
+    <div class="scanner-bar">
+      <p id="scanner-status" class="scanner-status" aria-live="polite">Starting the camera…</p>
+      <button type="button" id="scanner-cancel" class="btn">Cancel</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=7"></script>
+  <script type="module" src="app.js?v=8"></script>
 </body>
 </html>

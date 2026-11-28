@@ -7,6 +7,7 @@ Developed by **Chlozh Digital**.
 ## Funcionalidades
 
 - **Pesquisa** em simultâneo nos 4 supermercados, com filtro por loja.
+- **Leitor de código de barras** (botão "Scan"): lê o código com a câmara, procura o nome do produto no [Open Food Facts](https://world.openfoodfacts.org) (gratuito) e pesquisa esse nome nas 4 lojas. Funciona melhor com produtos de marca; marcas próprias e frescos podem não estar na base de dados.
 - **Ordenação** por preço ou por preço unitário (£/kg, £/litre, por unidade).
 - **Selecção** com caixa de verificação e botão "Add to list".
 - **Lista de compras** com separadores por loja (All / Tesco / Sainsbury's / Asda / Morrisons). Tem quantidades, opção de marcar como comprado, subtotal por loja e total.
@@ -52,6 +53,7 @@ docs/                     o site (publicado pelo GitHub Pages)
   index.html, styles.css
   app.js                  interface e lógica da app
   js/apify.js             preços reais + sincronização via Apify
+  js/scanner.js           leitor de código de barras + Open Food Facts
   js/demo.js              catálogo de demonstração
   js/units.js             preços unitários (£/kg, £/litre…)
   js/stores.js            supermercados e cartões
