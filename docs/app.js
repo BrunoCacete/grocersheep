@@ -1,10 +1,10 @@
 // GrocerSheep — runs entirely in the browser (static hosting, e.g. GitHub Pages).
 // Developed by Chlozh Digital.
-import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=9';
-import { unitText } from './js/units.js?v=9';
-import { searchDemo } from './js/demo.js?v=9';
-import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=9';
-import * as apify from './js/apify.js?v=9';
+import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=10';
+import { unitText } from './js/units.js?v=10';
+import { searchDemo } from './js/demo.js?v=10';
+import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=10';
+import * as apify from './js/apify.js?v=10';
 
 // ================= Storage helpers =================
 const LS = {
@@ -193,7 +193,12 @@ function forgetSearch(q) {
 function renderHistory() {
   const box = $('#history');
   const items = (state.profile.history || []).slice(0, HISTORY_SHOWN);
-  box.classList.toggle('hidden', !items.length);
+  box.classList.remove('hidden');
+  $('#history-clear').classList.toggle('hidden', !items.length);
+  if (!items.length) {
+    $('#history-items').innerHTML = '<p class="history-empty">Your searches will appear here, so you can repeat them with one tap.</p>';
+    return;
+  }
   $('#history-items').innerHTML = items.map((h) => `
     <span class="hist-chip">
       <button type="button" class="hist-q" data-q="${esc(h.q)}" title="Search again for “${esc(h.q)}”">
