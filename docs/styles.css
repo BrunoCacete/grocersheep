@@ -129,6 +129,51 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--primary); 
 .search-btns { display: flex; gap: 8px; }
 .scan-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 
+/* ---------- Import a list ---------- */
+.import-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.list-header h1 { margin-right: auto; }
+.link-btn.inline { padding: 0; font-size: inherit; text-decoration: underline; }
+body.modal-open { overflow: hidden; }
+.modal {
+  position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(15, 25, 18, .55);
+}
+.modal-card {
+  width: min(640px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); color: var(--text); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+}
+.modal-card h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.modal-card .muted { color: var(--muted); margin: 0 0 12px; font-size: .95rem; }
+.modal-card textarea {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; resize: vertical; min-height: 160px;
+}
+.import-summary { font-size: .9rem; color: var(--muted); margin: 8px 0 0; min-height: 1.4em; }
+.import-summary a { color: var(--primary); font-weight: 800; }
+.modal-actions {
+  position: sticky; bottom: -20px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+  margin: 16px -20px -20px; padding: 12px 20px 16px; background: var(--surface); border-top: 1px solid var(--border);
+}
+.progress { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 6px 0 10px; }
+.progress span { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--primary); transition: width .3s; }
+.imp-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.imp-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+.imp-row.off { opacity: .6; }
+.imp-head { display: flex; align-items: center; gap: 10px; }
+.imp-q { flex: 1; min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+.imp-qty { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); font-weight: 700; }
+.imp-qty input { width: 64px; padding: 6px 8px; text-align: center; }
+.imp-status { margin: 8px 0 0 30px; font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.imp-status.warn { color: var(--warn-text); }
+.imp-status .link-btn { padding: 0; text-decoration: underline; }
+.spinner.small { width: 16px; height: 16px; border-width: 2px; margin: 0; display: inline-block; flex: none; }
+.imp-pick { display: flex; align-items: center; gap: 10px; margin: 8px 0 0 30px; padding-left: 10px; border-left: 4px solid var(--c); }
+.imp-pick .thumb { width: 44px; height: 44px; flex: none; font-size: 1.4rem; }
+.imp-pick select {
+  flex: 1; min-width: 0; width: 100%; font: inherit; font-size: .92rem; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; text-overflow: ellipsis;
+}
+
 /* ---------- Barcode scanner ---------- */
 .scanner { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; }
 .scanner video { flex: 1; width: 100%; min-height: 0; object-fit: cover; }
@@ -380,6 +425,12 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--primary); 
   .hero-logo { width: 180px; justify-self: center; }
   .search { flex-direction: column; }
   .search-btns .btn { flex: 1; }
+  .modal { padding: 0; align-items: flex-end; }
+  .modal-card { max-height: 92dvh; border-radius: var(--radius) var(--radius) 0 0; padding: 18px 16px; }
+  .modal-actions { margin: 16px -16px -18px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); bottom: -18px; }
+  .modal-actions .btn { flex: 1 1 auto; }
+  .imp-pick, .imp-status { margin-left: 0; }
+  .imp-pick .thumb { display: none; }
   .item { grid-template-columns: auto 44px 1fr; gap: 10px; padding: 12px; }
   .item .thumb { width: 44px; height: 44px; }
   .item .price-col { grid-column: 2 / -1; text-align: left; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }

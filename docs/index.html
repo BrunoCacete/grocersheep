@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <!-- Opening animation: the sheep runs in from the left while the coin spins. Tap to skip. -->
@@ -182,6 +182,7 @@
     <section id="view-list" class="view hidden">
       <div class="list-header">
         <h1>My shopping list</h1>
+        <button type="button" class="btn ghost small import-btn" data-open-import><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg> Import a list</button>
         <div class="list-actions">
           <button id="clear-checked" class="btn ghost small">Remove ticked items</button>
           <button id="clear-all" class="btn ghost small danger">Clear list</button>
@@ -230,6 +231,33 @@
     <p>GrocerSheep · Developed by <strong>Chlozh Digital</strong></p>
   </footer>
 
+  <div id="import" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="import-heading">
+    <div class="modal-card">
+      <div id="import-step-paste">
+        <h2 id="import-heading">Import a shopping list</h2>
+        <p class="muted">Paste a list from Notes, Google Keep, WhatsApp or an e-mail, one item per line. For more than one, write the number: <em>2 milk</em> or <em>milk x2</em>.</p>
+        <textarea id="import-text" rows="9" spellcheck="false" placeholder="2 semi skimmed milk&#10;eggs&#10;bread&#10;Heinz baked beans x3&#10;bananas"></textarea>
+        <p id="import-summary" class="import-summary"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" data-close-import>Cancel</button>
+          <button type="button" id="import-go" class="btn primary" disabled>Find best prices</button>
+        </div>
+      </div>
+      <div id="import-step-review" class="hidden">
+        <h2 id="import-title">Check your list</h2>
+        <div id="import-progress" class="progress"><span></span></div>
+        <p id="import-hint" class="muted"></p>
+        <ol id="import-rows" class="imp-rows"></ol>
+        <div class="modal-actions">
+          <button type="button" id="import-back" class="btn ghost">Back</button>
+          <button type="button" id="import-stop" class="btn ghost hidden">Stop</button>
+          <button type="button" class="btn ghost" data-close-import>Cancel</button>
+          <button type="button" id="import-add" class="btn primary" disabled>Add to list</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="scanner" class="scanner hidden" role="dialog" aria-modal="true" aria-label="Scan a barcode">
     <video id="scanner-video" playsinline muted autoplay></video>
     <div class="scanner-frame" aria-hidden="true"><span class="scanner-line"></span></div>
@@ -240,6 +268,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=10"></script>
+  <script type="module" src="app.js?v=11"></script>
 </body>
 </html>

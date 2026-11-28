@@ -66,11 +66,11 @@ function toProduct(row) {
   };
 }
 
-export async function searchLive(token, query, stores) {
+export async function searchLive(token, query, stores, perStore = MAX_PER_STORE) {
   const rows = await call(token, `/acts/${ACTOR}/run-sync-get-dataset-items?timeout=150&clean=true`, {
     method: 'POST',
     timeoutMs: 170000,
-    body: { mode: 'search', retailers: stores, queries: [query], maxItems: MAX_PER_STORE * stores.length },
+    body: { mode: 'search', retailers: stores, queries: [query], maxItems: perStore * stores.length },
   });
   return (Array.isArray(rows) ? rows : [])
     .filter((r) => r && stores.includes(r.retailer) && Number.isFinite(Number(r.price)))

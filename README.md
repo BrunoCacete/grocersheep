@@ -12,6 +12,7 @@ Developed by **Chlozh Digital**.
 - **Ordenação** por preço ou por preço unitário (£/kg, £/litre, por unidade).
 - **Selecção** com caixa de verificação e botão "Add to list".
 - **Lista de compras** com separadores por loja (All / Tesco / Sainsbury's / Asda / Morrisons). Tem quantidades, opção de marcar como comprado, subtotal por loja e total.
+- **Importar uma lista** (página List → "Import a list"): cola-se uma lista de outra app, um produto por linha (por exemplo "2 milk" ou "milk x2"). A app procura cada produto nas lojas e propõe o de melhor valor; depois pode trocar, desmarcar ou mudar a quantidade antes de adicionar. Cada produto custa cerca de $0.06 no Apify (só traz os 5 melhores resultados por loja).
 - **Cartões de fidelização**: Tesco Clubcard, Nectar (Sainsbury's), Asda Rewards e Morrisons More Card. Os preços com cartão são aplicados automaticamente.
 - **Sincronização** dos cartões, da lista e do histórico entre telefone e PC, através da sua conta Apify.
 - **Instalável no telefone** (PWA): ícone no ecrã inicial e ecrã inteiro.
@@ -54,6 +55,7 @@ docs/                     o site (publicado pelo GitHub Pages)
   index.html, styles.css
   app.js                  interface e lógica da app
   js/apify.js             preços reais + sincronização via Apify
+  js/importer.js          leitura de listas coladas e escolha do melhor produto
   js/scanner.js           leitor de código de barras + Open Food Facts
   js/demo.js              catálogo de demonstração
   js/units.js             preços unitários (£/kg, £/litre…)

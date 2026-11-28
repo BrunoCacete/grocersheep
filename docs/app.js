@@ -1,10 +1,11 @@
 // GrocerSheep — runs entirely in the browser (static hosting, e.g. GitHub Pages).
 // Developed by Chlozh Digital.
-import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=10';
-import { unitText } from './js/units.js?v=10';
-import { searchDemo } from './js/demo.js?v=10';
-import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=10';
-import * as apify from './js/apify.js?v=10';
+import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=11';
+import { unitText } from './js/units.js?v=11';
+import { searchDemo } from './js/demo.js?v=11';
+import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=11';
+import * as apify from './js/apify.js?v=11';
+import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=11';
 
 // ================= Storage helpers =================
 const LS = {
@@ -239,8 +240,21 @@ function cacheSet(key, data) {
   const c = LS.get('gs_cache', {});
   c[key] = { t: Date.now(), data };
   const keys = Object.keys(c).sort((a, b) => c[b].t - c[a].t);
-  for (const k of keys.slice(20)) delete c[k];
+  for (const k of keys.slice(60)) delete c[k];
   LS.set('gs_cache', c);
+}
+
+// Live prices for one search, from the hour-long cache when possible.
+// `perStore` is smaller for list imports (only the best match is needed, so it costs less);
+// a full search already in the cache is reused by an import too.
+async function fetchLive(q, stores, perStore = apify.MAX_PER_STORE) {
+  const base = `${q.trim().toLowerCase()}|${[...stores].sort().join(',')}`;
+  const key = perStore === apify.MAX_PER_STORE ? base : `${base}|${perStore}`;
+  const hit = cacheGet(base) || cacheGet(key);
+  if (hit) return hit;
+  const products = await apify.searchLive(state.auth.token, q, stores, perStore);
+  cacheSet(key, products);
+  return products;
 }
 
 async function search(q) {
@@ -262,18 +276,12 @@ async function search(q) {
   let products = null;
   let provider = 'demo';
   if (state.auth) {
-    const key = `${q.toLowerCase()}|${[...stores].sort().join(',')}`;
-    products = cacheGet(key);
-    if (!products) {
-      try {
-        products = await apify.searchLive(state.auth.token, q, stores);
-        cacheSet(key, products);
-      } catch (e) {
-        products = null;
-        warning = `${e.message} Showing demo prices instead.`;
-      }
+    try {
+      products = await fetchLive(q, stores);
+      provider = 'apify';
+    } catch (e) {
+      warning = `${e.message} Showing demo prices instead.`;
     }
-    if (products) provider = 'apify';
   }
   if (!products) products = await searchDemo(q, stores);
   if (q !== state.lastQuery) return; // a newer search has started
@@ -483,7 +491,7 @@ function renderList() {
 
   const body = $('#list-body');
   if (!items.length) {
-    body.innerHTML = `<div class="empty"><span class="big">🧺</span>Your list is empty.<br><a href="#/search">Search for products</a> and pick the cheapest ones.</div>`;
+    body.innerHTML = `<div class="empty"><span class="big">🧺</span>Your list is empty.<br><a href="#/search">Search for products</a> and pick the cheapest ones,<br>or <button type="button" class="link-btn inline" data-open-import>import a list you already have</button>.</div>`;
     $('#list-totals').classList.add('hidden');
     return;
   }
@@ -545,6 +553,230 @@ function listItemHtml(i) {
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>`;
+}
+
+// ================= Import a list =================
+// Paste a list from Notes, Keep, WhatsApp…; each line is searched in the selected shops and the
+// best-value match is proposed. Nothing is added until the person confirms.
+const IMPORT_PER_STORE = 5;
+const IMPORT_PARALLEL = 3;
+const imp = { rows: [], running: false, stopped: false, run: 0 };
+
+function openImport() {
+  imp.rows = [];
+  imp.stopped = false;
+  $('#import').classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  showImportStep('paste');
+  updateImportSummary();
+  if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => $('#import-text').focus(), 50);
+}
+
+function closeImport() {
+  imp.run++; // results still on their way are ignored
+  imp.running = false;
+  $('#import').classList.add('hidden');
+  document.body.classList.remove('modal-open');
+}
+
+function showImportStep(step) {
+  $('#import-step-paste').classList.toggle('hidden', step !== 'paste');
+  $('#import-step-review').classList.toggle('hidden', step !== 'review');
+}
+
+function updateImportSummary() {
+  const items = parseList($('#import-text').value);
+  const n = items.length;
+  $('#import-go').disabled = !n;
+  $('#import-go').textContent = n ? `Find best prices for ${plural(n, 'item')}` : 'Find best prices';
+  const cost = n * (0.0025 * IMPORT_PER_STORE * state.stores.length + 0.01);
+  $('#import-summary').innerHTML = !n
+    ? `Up to ${MAX_IMPORT} items, one per line.`
+    : state.auth
+      ? `${plural(n, 'item')} found. Checking them costs about $${cost.toFixed(2)} on Apify (items searched in the last hour are free).`
+      : `${plural(n, 'item')} found. <strong>Demo mode:</strong> prices will be examples. <a href="#/account" data-close-import>Connect Apify</a> for live prices.`;
+}
+
+async function startImport() {
+  const items = parseList($('#import-text').value);
+  if (!items.length) return;
+  const stores = [...state.stores];
+  imp.rows = items.map((it, i) => ({ ...it, i, status: 'waiting', options: [], pick: 0, include: true }));
+  imp.stopped = false;
+  imp.running = true;
+  const run = ++imp.run;
+  showImportStep('review');
+  renderImport();
+
+  let next = 0;
+  let authFailed = false;
+  const worker = async () => {
+    while (!imp.stopped && !authFailed && next < imp.rows.length && run === imp.run) {
+      const row = imp.rows[next++];
+      await searchImportRow(row, stores, run).catch((e) => {
+        if (e.auth && !authFailed) { authFailed = true; toast(e.message); }
+      });
+    }
+  };
+  await Promise.all(Array.from({ length: IMPORT_PARALLEL }, worker));
+  if (run !== imp.run) return;
+  for (const r of imp.rows) if (r.status === 'waiting') r.status = 'skipped';
+  imp.running = false;
+  renderImport();
+}
+
+async function searchImportRow(row, stores, run) {
+  row.status = 'searching';
+  renderImport();
+  try {
+    const products = state.auth
+      ? await fetchLive(row.query, stores, IMPORT_PER_STORE)
+      : await searchDemo(row.query, stores);
+    if (run !== imp.run) return;
+    const best = pickBest(row.query, products.map(decorate));
+    row.options = best.items;
+    row.pick = 0;
+    row.partial = !best.exact;
+    row.status = row.options.length ? 'done' : 'none';
+    row.include = row.options.length > 0 && best.exact; // a loose match is only added if ticked
+  } catch (e) {
+    if (run !== imp.run) return;
+    row.status = 'error';
+    row.error = e.message;
+    row.include = false;
+    if (e.auth) throw e;
+  } finally {
+    if (run === imp.run) renderImport();
+  }
+}
+
+function optionText(p) {
+  const pack = p.packSize && !p.name.includes(p.packSize) ? ` ${p.packSize}` : '';
+  return `${gbp(p.effectivePrice)} · ${storeOf(p.store).name} · ${p.name}${pack}${p.unitPrice ? ` (${p.unitPrice})` : ''}`;
+}
+
+function renderImport() {
+  const rows = imp.rows;
+  const done = rows.filter((r) => !['waiting', 'searching'].includes(r.status)).length;
+  const chosen = rows.filter((r) => r.status === 'done' && r.include);
+  const total = chosen.reduce((t, r) => t + r.options[r.pick].effectivePrice * r.qty, 0);
+
+  $('#import-title').textContent = imp.running ? `Finding the best prices… ${done} of ${rows.length}` : 'Check your list';
+  $('#import-progress').style.setProperty('--p', rows.length ? done / rows.length : 0);
+  $('#import-progress').classList.toggle('hidden', !imp.running);
+  $('#import-hint').textContent = imp.running
+    ? 'Keep the app open while it checks the shops. You can look through the items that are ready.'
+    : 'We picked the best value for each item. Change any you don’t want, or untick to skip it.';
+  $('#import-stop').classList.toggle('hidden', !imp.running);
+  $('#import-back').classList.toggle('hidden', imp.running);
+  $('#import-add').disabled = imp.running || !chosen.length;
+  $('#import-add').textContent = chosen.length ? `Add ${plural(chosen.length, 'item')} · ${gbp(total)}` : 'Add to list';
+
+  $('#import-rows').innerHTML = rows.map((r) => {
+    const head = `
+      <div class="imp-head">
+        <input type="checkbox" data-imp="include" data-i="${r.i}" ${r.include ? 'checked' : ''} ${r.status === 'done' ? '' : 'disabled'} aria-label="Include ${esc(r.query)}">
+        <span class="imp-q">${esc(r.query)}</span>
+        <label class="imp-qty">Qty <input type="number" inputmode="numeric" min="1" max="99" value="${r.qty}" data-imp="qty" data-i="${r.i}"></label>
+      </div>`;
+    let body;
+    if (r.status === 'waiting') body = '<p class="imp-status">Waiting…</p>';
+    else if (r.status === 'searching') body = '<p class="imp-status"><span class="spinner small"></span>Checking the shops…</p>';
+    else if (r.status === 'skipped') body = '<p class="imp-status">Not checked (stopped).</p>';
+    else if (r.status === 'none') body = '<p class="imp-status warn">Nothing found. Try searching for it with other words.</p>';
+    else if (r.status === 'error') body = `<p class="imp-status warn">${esc(r.error)} <button type="button" class="link-btn" data-imp="retry" data-i="${r.i}">Try again</button></p>`;
+    else {
+      const p = r.options[r.pick];
+      body = `
+        <div class="imp-pick" style="--c:${storeOf(p.store).color}">
+          <div class="thumb">${thumb(p)}</div>
+          <select data-imp="pick" data-i="${r.i}" aria-label="Product for ${esc(r.query)}">
+            ${r.options.map((o, k) => `<option value="${k}" ${k === r.pick ? 'selected' : ''}>${esc(optionText(o))}</option>`).join('')}
+          </select>
+        </div>${r.partial ? '<p class="imp-status warn">Closest match only. Check it before ticking.</p>' : ''}`;
+    }
+    return `<li class="imp-row ${r.status}${r.include ? '' : ' off'}">${head}${body}</li>`;
+  }).join('');
+}
+
+function addImportToList() {
+  const list = state.profile.list;
+  let n = 0;
+  for (const r of imp.rows) {
+    if (r.status !== 'done' || !r.include) continue;
+    const p = r.options[r.pick];
+    const existing = list.find((i) => i.id === p.id);
+    if (existing) {
+      existing.qty = Math.min(99, existing.qty + r.qty);
+      existing.checked = false;
+    } else {
+      list.push({
+        id: p.id, store: p.store, name: p.name, packSize: p.packSize, price: p.price,
+        loyaltyPrice: p.loyaltyPrice, wasPrice: p.wasPrice, promotionText: p.promotionText,
+        imageUrl: p.imageUrl, url: p.url, emoji: p.emoji,
+        qty: r.qty, checked: false, addedAt: new Date().toISOString(),
+      });
+    }
+    n++;
+  }
+  saveProfile();
+  closeImport();
+  $('#import-text').value = '';
+  renderList();
+  toast(`${plural(n, 'item')} added to your list`);
+}
+
+function bindImport() {
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-open-import]')) return openImport();
+    const close = e.target.closest('[data-close-import]');
+    if (!close) return;
+    if (imp.running && !confirm('Stop checking and close? The items checked so far will be lost.')) {
+      e.preventDefault();
+      return;
+    }
+    closeImport();
+  });
+  $('#import-text').addEventListener('input', updateImportSummary);
+  $('#import-go').addEventListener('click', startImport);
+  $('#import-stop').addEventListener('click', () => {
+    imp.stopped = true;
+    toast('Stopping after the items being checked now');
+  });
+  $('#import-back').addEventListener('click', () => {
+    imp.run++;
+    showImportStep('paste');
+    updateImportSummary();
+  });
+  $('#import-add').addEventListener('click', addImportToList);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#import').classList.contains('hidden') && !imp.running) closeImport();
+  });
+
+  const rows = $('#import-rows');
+  rows.addEventListener('change', (e) => {
+    const el = e.target.closest('[data-imp]');
+    if (!el) return;
+    const r = imp.rows[Number(el.dataset.i)];
+    if (el.dataset.imp === 'include') r.include = el.checked;
+    if (el.dataset.imp === 'pick') r.pick = Number(el.value);
+    if (el.dataset.imp === 'qty') r.qty = Math.min(99, Math.max(1, Math.round(Number(el.value)) || 1));
+    renderImport();
+  });
+  rows.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-imp="retry"]');
+    if (!el) return;
+    const r = imp.rows[Number(el.dataset.i)];
+    const run = imp.run;
+    imp.running = true;
+    searchImportRow(r, [...state.stores], run)
+      .catch((err) => toast(err.message))
+      .finally(() => {
+        if (run !== imp.run) return;
+        imp.running = imp.rows.some((x) => x.status === 'searching');
+        renderImport();
+      });
+  });
 }
 
 // ================= Account =================
@@ -802,6 +1034,7 @@ function init() {
   state.stores = (state.stores || STORE_IDS).filter((s) => STORE_IDS.includes(s));
   if (!state.stores.length) state.stores = [...STORE_IDS];
   bindEvents();
+  bindImport();
   renderStoreFilters();
   updateListCount();
   route();
