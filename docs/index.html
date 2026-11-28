@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <!-- Opening animation: the sheep runs in from the left while the coin spins. Tap to skip. -->
@@ -144,6 +144,13 @@
             </div>
           </form>
           <div id="store-filters" class="chips" aria-label="Supermarkets to include"></div>
+          <div id="history" class="history hidden">
+            <div class="history-head">
+              <span>Recent searches</span>
+              <button type="button" id="history-clear" class="link-btn">Clear</button>
+            </div>
+            <div id="history-items" class="history-items"></div>
+          </div>
         </div>
       </div>
 
@@ -233,6 +240,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=8"></script>
+  <script type="module" src="app.js?v=9"></script>
 </body>
 </html>

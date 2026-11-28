@@ -1,10 +1,10 @@
 // GrocerSheep — runs entirely in the browser (static hosting, e.g. GitHub Pages).
 // Developed by Chlozh Digital.
-import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=8';
-import { unitText } from './js/units.js?v=8';
-import { searchDemo } from './js/demo.js?v=8';
-import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=8';
-import * as apify from './js/apify.js?v=8';
+import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=9';
+import { unitText } from './js/units.js?v=9';
+import { searchDemo } from './js/demo.js?v=9';
+import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=9';
+import * as apify from './js/apify.js?v=9';
 
 // ================= Storage helpers =================
 const LS = {
@@ -14,13 +14,15 @@ const LS = {
 };
 
 const CACHE_MINUTES = 60;
-const emptyProfile = () => ({ cards: {}, list: [], updatedAt: 0 });
+const HISTORY_MAX = 20; // searches kept
+const HISTORY_SHOWN = 8; // searches shown under the search box
+const emptyProfile = () => ({ cards: {}, list: [], history: [], updatedAt: 0 });
 
 // ================= State =================
 const state = {
   auth: LS.get('gs_auth', null), // { token, username }
   kvId: LS.get('gs_kv', null), // Apify key-value store id used for sync
-  profile: { ...emptyProfile(), ...LS.get('gs_profile', {}) }, // { cards, list, updatedAt }
+  profile: { ...emptyProfile(), ...LS.get('gs_profile', {}) }, // { cards, list, history, updatedAt }
   stores: LS.get('gs_stores', null),
   sort: LS.get('gs_sort', 'price'), // 'price' | 'unit'
   raw: [], // products as returned by the price source
@@ -106,7 +108,8 @@ async function pullProfile({ merge = false } = {}) {
         if (same) same.qty = Math.min(99, Math.max(same.qty, item.qty));
         else list.push(item);
       }
-      state.profile = { cards: { ...(remote.cards || {}), ...local.cards }, list, updatedAt: Date.now() };
+      const history = mergeHistory(remote.history, local.history);
+      state.profile = { cards: { ...(remote.cards || {}), ...local.cards }, list, history, updatedAt: Date.now() };
       LS.set('gs_profile', state.profile);
       await apify.saveProfile(state.auth.token, state.kvId, state.profile);
     } else if (remote && (remote.updatedAt || 0) > (local.updatedAt || 0)) {
@@ -151,7 +154,54 @@ function rerenderCurrent() {
   const view = currentView();
   if (view === 'list') renderList();
   if (view === 'account') renderAccount();
-  if (view === 'search' && state.raw.length) renderResults();
+  if (view === 'search') {
+    renderHistory();
+    if (state.raw.length) renderResults();
+  }
+}
+
+// ================= Search history =================
+// Kept in the profile, so it syncs between devices like the list and cards.
+// Repeating a search within the hour uses the saved results and costs nothing.
+const historyKey = (q) => q.trim().toLowerCase();
+
+function mergeHistory(...lists) {
+  const seen = new Map();
+  for (const h of lists.flat()) {
+    if (!h || !h.q) continue;
+    const k = historyKey(h.q);
+    if (!seen.has(k) || seen.get(k).at < h.at) seen.set(k, h);
+  }
+  return [...seen.values()].sort((a, b) => b.at - a.at).slice(0, HISTORY_MAX);
+}
+
+function rememberSearch(q) {
+  const history = state.profile.history || [];
+  const k = historyKey(q);
+  state.profile.history = [{ q, at: Date.now() }, ...history.filter((h) => historyKey(h.q) !== k)].slice(0, HISTORY_MAX);
+  saveProfile();
+  renderHistory();
+}
+
+function forgetSearch(q) {
+  const k = historyKey(q);
+  state.profile.history = (state.profile.history || []).filter((h) => historyKey(h.q) !== k);
+  saveProfile();
+  renderHistory();
+}
+
+function renderHistory() {
+  const box = $('#history');
+  const items = (state.profile.history || []).slice(0, HISTORY_SHOWN);
+  box.classList.toggle('hidden', !items.length);
+  $('#history-items').innerHTML = items.map((h) => `
+    <span class="hist-chip">
+      <button type="button" class="hist-q" data-q="${esc(h.q)}" title="Search again for “${esc(h.q)}”">
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+        ${esc(h.q)}
+      </button>
+      <button type="button" class="hist-x" data-remove="${esc(h.q)}" aria-label="Remove “${esc(h.q)}” from history">×</button>
+    </span>`).join('');
 }
 
 // ================= Search =================
@@ -189,6 +239,7 @@ function cacheSet(key, data) {
 }
 
 async function search(q) {
+  rememberSearch(q);
   state.lastQuery = q;
   state.selected.clear();
   $('#results').innerHTML = '';
@@ -552,6 +603,22 @@ function bindEvents() {
     $('#scan-btn').classList.remove('hidden');
     $('#scan-btn').addEventListener('click', startScan);
   }
+
+  $('#history-items').addEventListener('click', (e) => {
+    const remove = e.target.closest('[data-remove]');
+    if (remove) return forgetSearch(remove.dataset.remove);
+    const again = e.target.closest('[data-q]');
+    if (again) {
+      $('#q').value = again.dataset.q;
+      search(again.dataset.q);
+    }
+  });
+  $('#history-clear').addEventListener('click', () => {
+    state.profile.history = [];
+    saveProfile();
+    renderHistory();
+    toast('Search history cleared');
+  });
 
   $('#results').addEventListener('click', (e) => {
     if (e.target.closest('a')) return;

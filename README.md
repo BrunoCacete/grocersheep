@@ -8,11 +8,12 @@ Developed by **Chlozh Digital**.
 
 - **Pesquisa** em simultâneo nos 4 supermercados, com filtro por loja.
 - **Leitor de código de barras** (botão "Scan"): lê o código com a câmara, procura o nome do produto no [Open Food Facts](https://world.openfoodfacts.org) (gratuito) e pesquisa esse nome nas 4 lojas. Funciona melhor com produtos de marca; marcas próprias e frescos podem não estar na base de dados.
+- **Histórico de pesquisas** ("Recent searches"): as últimas pesquisas aparecem por baixo da caixa de pesquisa. Um toque repete a pesquisa, o × apaga-a e "Clear" apaga tudo. É sincronizado entre aparelhos, tal como a lista.
 - **Ordenação** por preço ou por preço unitário (£/kg, £/litre, por unidade).
 - **Selecção** com caixa de verificação e botão "Add to list".
 - **Lista de compras** com separadores por loja (All / Tesco / Sainsbury's / Asda / Morrisons). Tem quantidades, opção de marcar como comprado, subtotal por loja e total.
 - **Cartões de fidelização**: Tesco Clubcard, Nectar (Sainsbury's), Asda Rewards e Morrisons More Card. Os preços com cartão são aplicados automaticamente.
-- **Sincronização** dos cartões e da lista entre telefone e PC, através da sua conta Apify.
+- **Sincronização** dos cartões, da lista e do histórico entre telefone e PC, através da sua conta Apify.
 - **Instalável no telefone** (PWA): ícone no ecrã inicial e ecrã inteiro.
 
 ## Como funciona

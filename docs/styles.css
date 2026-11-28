@@ -158,6 +158,17 @@ input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--primary); 
 .chip[aria-pressed=true] { border-color: var(--c); color: var(--text); background: color-mix(in srgb, var(--c) 10%, var(--surface)); }
 .chip[aria-pressed=true] .dot { opacity: 1; }
 
+/* ---------- Search history ---------- */
+.history { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+.history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: .85rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.link-btn { font: inherit; font-size: .85rem; font-weight: 700; text-transform: none; letter-spacing: 0; background: none; border: 0; padding: 4px 6px; color: var(--primary); cursor: pointer; }
+.history-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.hist-chip { display: inline-flex; align-items: center; max-width: 100%; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); }
+.hist-q { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font: inherit; font-size: .92rem; font-weight: 600; color: var(--text); background: none; border: 0; padding: 6px 4px 6px 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hist-q svg { flex: none; color: var(--muted); }
+.hist-x { font: inherit; font-size: 1.1rem; line-height: 1; color: var(--muted); background: none; border: 0; padding: 6px 12px 6px 6px; cursor: pointer; }
+.hist-x:hover, .hist-q:hover { color: var(--primary); }
+
 .note { border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; background: var(--warn-bg); color: var(--warn-text); font-size: .93rem; }
 .note.info { background: var(--info-bg); color: var(--info-text); }
 .note a { color: inherit; font-weight: 800; }
