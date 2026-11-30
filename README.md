@@ -68,3 +68,7 @@ Img/Logo.jpeg             logo original
 ## Logo
 
 O original está em `Img/Logo.jpeg`. A app usa versões geradas a partir dele, em `docs/img/`: o emblema recortado, o logo completo reduzido e os ícones da app. Se mudar o logo, estas versões têm de ser geradas outra vez.
+
+---
+
+© 2026 Chlozh. All rights reserved.

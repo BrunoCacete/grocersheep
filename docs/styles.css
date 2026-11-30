@@ -403,6 +403,7 @@ body.modal-open { overflow: hidden; }
 .credits { text-align: center; color: var(--muted); font-size: .85rem; padding: 8px 16px 96px; }
 .credits p { margin: 0; }
 .credits strong { color: var(--primary); font-weight: 800; }
+.credits .copyright { margin-top: 4px; font-size: .75rem; }
 
 /* ---------- Toast ---------- */
 .toast {

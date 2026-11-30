@@ -1,11 +1,11 @@
 // GrocerSheep — runs entirely in the browser (static hosting, e.g. GitHub Pages).
 // Developed by Chlozh Digital.
-import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=11';
-import { unitText } from './js/units.js?v=11';
-import { searchDemo } from './js/demo.js?v=11';
-import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=11';
-import * as apify from './js/apify.js?v=11';
-import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=11';
+import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=12';
+import { unitText } from './js/units.js?v=12';
+import { searchDemo } from './js/demo.js?v=12';
+import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=12';
+import * as apify from './js/apify.js?v=12';
+import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=12';
 
 // ================= Storage helpers =================
 const LS = {
@@ -1031,6 +1031,8 @@ function setupSplash() {
 
 function init() {
   setupSplash();
+  const year = document.getElementById("copyright-year");
+  if (year) year.textContent = new Date().getFullYear();
   state.stores = (state.stores || STORE_IDS).filter((s) => STORE_IDS.includes(s));
   if (!state.stores.length) state.stores = [...STORE_IDS];
   bindEvents();
