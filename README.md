@@ -2,7 +2,7 @@
 
 Lista de compras que encontra o preço mais barato de cada produto no **Tesco**, **Asda**, **Morrisons** e **Sainsbury's**.
 
-Developed by **Chlozh Digital**.
+Developed by **[Chlozh Digital](https://www.chlozh.com/en)**.
 
 ## Funcionalidades
 
