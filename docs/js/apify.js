@@ -1,5 +1,7 @@
-// Talks straight to the Apify API from the browser (Apify allows cross-origin calls).
-// - Live prices: actor "yappman/uk-supermarket-price-scraper".
+// Live prices and sync.
+// - Live prices: actor "yappman/uk-supermarket-price-scraper". When SERVER_URL is set they come
+//   from the GrocerSheep price server (worker/), which shares a cache between everyone and holds
+//   its own Apify token. Otherwise the browser calls Apify with the user's token.
 // - Sync: a private key-value store named "grocersheep" in the user's own Apify account
 //   holds the loyalty cards and the shopping list, so phone and computer stay in step.
 // The token lives only in this device's browser storage; it is never part of the site's code.
@@ -10,6 +12,11 @@ const ACTOR = 'yappman~uk-supermarket-price-scraper';
 const KV_NAME = 'grocersheep';
 const RECORD = 'profile';
 export const MAX_PER_STORE = 10;
+
+// Address of the GrocerSheep price server, e.g. 'https://grocersheep-prices.<name>.workers.dev'.
+// Empty = no server: live prices need the user's own Apify token, as before.
+export const SERVER_URL = 'https://grocersheep-prices.chlozh.workers.dev';
+export const hasServer = !!SERVER_URL;
 
 async function call(token, path, { method = 'GET', body, timeoutMs = 30000 } = {}) {
   const ctrl = new AbortController();
@@ -66,12 +73,37 @@ function toProduct(row) {
   };
 }
 
+async function searchServer(query, stores, perStore) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 170000);
+  try {
+    const res = await fetch(`${SERVER_URL}/search`, {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, stores, perStore }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((data && data.error) || `The price server returned an error (${res.status}). Please try again.`);
+    return data && data.rows;
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('The supermarkets took too long to answer. Please try again.');
+    if (err instanceof TypeError) throw Object.assign(new Error("Couldn't reach the price server. Check your connection."), { offline: true });
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// `token` is only used when there is no price server.
 export async function searchLive(token, query, stores, perStore = MAX_PER_STORE) {
-  const rows = await call(token, `/acts/${ACTOR}/run-sync-get-dataset-items?timeout=150&clean=true`, {
-    method: 'POST',
-    timeoutMs: 170000,
-    body: { mode: 'search', retailers: stores, queries: [query], maxItems: perStore * stores.length },
-  });
+  const rows = hasServer
+    ? await searchServer(query, stores, perStore)
+    : await call(token, `/acts/${ACTOR}/run-sync-get-dataset-items?timeout=150&clean=true`, {
+      method: 'POST',
+      timeoutMs: 170000,
+      body: { mode: 'search', retailers: stores, queries: [query], maxItems: perStore * stores.length },
+    });
   return (Array.isArray(rows) ? rows : [])
     .filter((r) => r && stores.includes(r.retailer) && Number.isFinite(Number(r.price)))
     .map(toProduct);

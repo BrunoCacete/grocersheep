@@ -1,0 +1,16 @@
+{
+  "name": "grocersheep-prices",
+  "private": true,
+  "description": "GrocerSheep price server (Cloudflare Worker) with a shared cache. Developed by Chlozh Digital.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261129.1": true,
+    "esbuild@0.28.2": true
+  }
+}

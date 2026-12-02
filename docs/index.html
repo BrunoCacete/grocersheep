@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <!-- Opening animation: the sheep runs in from the left while the coin spins. Tap to skip. -->
@@ -200,7 +200,7 @@
 
       <div id="connect-box" class="card">
         <h2>Connect your Apify account</h2>
-        <p class="muted">GrocerSheep uses your Apify account to fetch live prices from the supermarkets and to keep your loyalty cards and shopping list in sync across your devices. Your token stays on this device only.</p>
+        <p class="muted" id="connect-intro">GrocerSheep uses your Apify account to fetch live prices from the supermarkets and to keep your loyalty cards and shopping list in sync across your devices. Your token stays on this device only.</p>
         <form id="connect-form" novalidate>
           <label class="field">Apify API token
             <input name="token" type="password" autocomplete="off" spellcheck="false" placeholder="apify_api_…" required>
@@ -269,6 +269,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=14"></script>
+  <script type="module" src="app.js?v=15"></script>
 </body>
 </html>

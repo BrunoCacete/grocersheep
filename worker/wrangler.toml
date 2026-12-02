@@ -1,0 +1,23 @@
+# GrocerSheep price server — Cloudflare Worker settings.
+# Setup steps are in worker/README.md.
+name = "grocersheep-prices"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+[vars]
+# Websites allowed to use the server (comma-separated, no trailing slash).
+ALLOWED_ORIGINS = "https://brunocacete.github.io,http://localhost:3000"
+# Most Apify runs per day (about $0.10 each for 4 shops). 0 = no daily cap.
+DAILY_RUN_LIMIT = "150"
+
+# Shared cache. Create it with: npx wrangler kv namespace create CACHE
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "CACHE"
+id = "bc653cd37945457e9cc9983711c1669b"
+
+# At most 20 uncached searches per minute from one visitor.
+[[ratelimits]]
+name = "SEARCH_LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }

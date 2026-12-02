@@ -1,11 +1,11 @@
 // GrocerSheep — runs entirely in the browser (static hosting, e.g. GitHub Pages).
 // Developed by Chlozh Digital.
-import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=14';
-import { unitText } from './js/units.js?v=14';
-import { searchDemo } from './js/demo.js?v=14';
-import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=14';
-import * as apify from './js/apify.js?v=14';
-import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=14';
+import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=15';
+import { unitText } from './js/units.js?v=15';
+import { searchDemo } from './js/demo.js?v=15';
+import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=15';
+import * as apify from './js/apify.js?v=15';
+import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=15';
 
 // ================= Storage helpers =================
 const LS = {
@@ -50,6 +50,8 @@ function toast(msg) {
 
 // ================= Profile (cards + list) and sync =================
 const hasCard = (store) => !!state.profile.cards[store];
+// Live prices come from the price server when there is one, otherwise from the user's Apify token.
+const hasLive = () => apify.hasServer || !!state.auth;
 
 // Effective price: the member price when the user has that shop's card.
 function effectiveOf(p) {
@@ -230,7 +232,7 @@ function renderStoreFilters() {
   };
 }
 
-// Live results are cached on the device for an hour, so repeating a search costs nothing.
+// Live results are also cached on the device for an hour, so repeating a search is instant.
 function cacheGet(key) {
   const c = LS.get('gs_cache', {});
   const hit = c[key];
@@ -252,7 +254,7 @@ async function fetchLive(q, stores, perStore = apify.MAX_PER_STORE) {
   const key = perStore === apify.MAX_PER_STORE ? base : `${base}|${perStore}`;
   const hit = cacheGet(base) || cacheGet(key);
   if (hit) return hit;
-  const products = await apify.searchLive(state.auth.token, q, stores, perStore);
+  const products = await apify.searchLive(state.auth && state.auth.token, q, stores, perStore);
   cacheSet(key, products);
   return products;
 }
@@ -268,14 +270,14 @@ async function search(q) {
   $('#card-hint').classList.add('hidden');
   const empty = $('#results-empty');
   empty.classList.remove('hidden');
-  empty.innerHTML = `<div class="spinner"></div>${state.auth ? 'Checking the supermarkets… (this can take up to a minute)' : 'Searching…'}`;
+  empty.innerHTML = `<div class="spinner"></div>${hasLive() ? 'Checking the supermarkets… (this can take up to a minute)' : 'Searching…'}`;
   updateAddBar();
 
   const stores = [...state.stores];
   let warning = null;
   let products = null;
   let provider = 'demo';
-  if (state.auth) {
+  if (hasLive()) {
     try {
       products = await fetchLive(q, stores);
       provider = 'apify';
@@ -592,6 +594,8 @@ function updateImportSummary() {
   const cost = n * (0.0025 * IMPORT_PER_STORE * state.stores.length + 0.01);
   $('#import-summary').innerHTML = !n
     ? `Up to ${MAX_IMPORT} items, one per line.`
+    : apify.hasServer
+      ? `${plural(n, 'item')} found.`
     : state.auth
       ? `${plural(n, 'item')} found. Checking them costs about $${cost.toFixed(2)} on Apify (items searched in the last hour are free).`
       : `${plural(n, 'item')} found. <strong>Demo mode:</strong> prices will be examples. <a href="#/account" data-close-import>Connect Apify</a> for live prices.`;
@@ -629,7 +633,7 @@ async function searchImportRow(row, stores, run) {
   row.status = 'searching';
   renderImport();
   try {
-    const products = state.auth
+    const products = hasLive()
       ? await fetchLive(row.query, stores, IMPORT_PER_STORE)
       : await searchDemo(row.query, stores);
     if (run !== imp.run) return;
@@ -795,6 +799,9 @@ function renderSyncStatus() {
 
 function renderAccount() {
   const connected = !!state.auth;
+  if (apify.hasServer) {
+    $('#connect-intro').textContent = 'Live prices work without an account. Connect your Apify account to keep your loyalty cards, shopping list and recent searches in sync between your phone and computer. Your token stays on this device only.';
+  }
   $('#connect-box').classList.toggle('hidden', connected);
   $('#connected-box').classList.toggle('hidden', !connected);
   if (connected) {

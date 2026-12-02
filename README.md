@@ -21,7 +21,8 @@ Developed by **[Chlozh Digital](https://www.chlozh.com/en/)**.
 
 A app é um site estático: tudo corre no browser, sem servidor próprio. Está publicada no **GitHub Pages**, a partir da pasta `docs/`.
 
-- **Preços reais:** o browser chama directamente o actor Apify [`yappman/uk-supermarket-price-scraper`](https://apify.com/yappman/uk-supermarket-price-scraper). Os sites dos supermercados bloqueiam pedidos automáticos, por isso a recolha passa pelo Apify.
+- **Servidor de preços (opcional):** se `SERVER_URL` em `docs/js/apify.js` tiver o endereço do servidor da pasta `worker/`, os preços vêm desse servidor. O servidor tem uma cache partilhada por todos os utilizadores e o seu próprio token Apify, por isso ninguém precisa de token para ver preços reais. As instruções estão em [worker/README.md](worker/README.md).
+- **Preços reais sem servidor:** o browser chama directamente o actor Apify [`yappman/uk-supermarket-price-scraper`](https://apify.com/yappman/uk-supermarket-price-scraper). Os sites dos supermercados bloqueiam pedidos automáticos, por isso a recolha passa pelo Apify.
 - **"Conta":** na página **Account** cola-se o token Apify, uma vez em cada aparelho. Fica guardado só nesse browser e **nunca vai para o GitHub**.
 - **Sincronização:** os cartões e a lista ficam num armazenamento privado chamado `grocersheep` na sua conta Apify (Storage → Key-value stores).
 - **Sem token ligado:** a app usa um catálogo de demonstração, com preços fictícios.
@@ -61,6 +62,7 @@ docs/                     o site (publicado pelo GitHub Pages)
   js/units.js             preços unitários (£/kg, £/litre…)
   js/stores.js            supermercados e cartões
   sw.js, manifest.webmanifest, img/   instalação no telefone (PWA) e ícones
+worker/                   servidor de preços com cache partilhada (Cloudflare Workers)
 server.js                 servidor local só para pré-visualização
 Img/Logo.jpeg             logo original
 ```
