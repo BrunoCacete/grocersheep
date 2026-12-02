@@ -1,11 +1,11 @@
 // GrocerSheep — runs entirely in the browser (static hosting, e.g. GitHub Pages).
 // Developed by Chlozh Digital.
-import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=15';
-import { unitText } from './js/units.js?v=15';
-import { searchDemo } from './js/demo.js?v=15';
-import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=15';
-import * as apify from './js/apify.js?v=15';
-import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=15';
+import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=16';
+import { unitText } from './js/units.js?v=16';
+import { searchDemo } from './js/demo.js?v=16';
+import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=16';
+import * as apify from './js/apify.js?v=16';
+import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=16';
 
 // ================= Storage helpers =================
 const LS = {

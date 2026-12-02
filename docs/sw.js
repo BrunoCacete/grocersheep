@@ -3,11 +3,11 @@
 // mixed with old files); the cached copy is only used when offline.
 // Calls to Apify (prices, sync) go to another site and are never cached here.
 // VERSION is raised by "npm run release" on every publish.
-const VERSION = 15;
+const VERSION = 16;
 const CACHE = `grocersheep-v${VERSION}`;
 const SHELL = [
-  './', 'styles.css?v=15', 'app.js?v=15', 'manifest.webmanifest',
-  'js/stores.js?v=15', 'js/units.js?v=15', 'js/demo.js?v=15', 'js/apify.js?v=15', 'js/scanner.js?v=15', 'js/importer.js?v=15',
+  './', 'styles.css?v=16', 'app.js?v=16', 'manifest.webmanifest',
+  'js/stores.js?v=16', 'js/units.js?v=16', 'js/demo.js?v=16', 'js/apify.js?v=16', 'js/scanner.js?v=16', 'js/importer.js?v=16',
   'img/logo-icon.png', 'img/logo-full.jpg', 'img/icon-192.png',
 ];
 

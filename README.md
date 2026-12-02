@@ -27,6 +27,8 @@ A app é um site estático: tudo corre no browser, sem servidor próprio. Está 
 - **Sincronização:** os cartões e a lista ficam num armazenamento privado chamado `grocersheep` na sua conta Apify (Storage → Key-value stores).
 - **Sem token ligado:** a app usa um catálogo de demonstração, com preços fictícios.
 
+- **Estatísticas de visitas:** Cloudflare Web Analytics, sem cookies. Os números estão no painel do Cloudflare → Analytics & Logs → Web Analytics → brunocacete.github.io.
+
 **Custo:** cerca de $0.10 por pesquisa nova às 4 lojas. Os resultados ficam em cache no aparelho durante 1 hora, por isso repetir a mesma pesquisa não custa nada. A sincronização é praticamente gratuita.
 
 ## Testar no PC
