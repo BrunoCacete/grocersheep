@@ -11,7 +11,7 @@ Telemóvel → servidor → já tem o resultado? → sim: devolve logo (grátis)
 - **Token Apify só no servidor:** os utilizadores já não precisam de token para ver preços reais. O token continua a servir para a sincronização dos cartões, da lista e do histórico.
 - **Protecção de custos:**
   - no máximo 20 pesquisas novas por minuto por visitante;
-  - no máximo 150 pesquisas ao Apify por dia (cerca de $15);
+  - no máximo 150 pesquisas ao Apify por dia (cerca de $18);
   - só aceita pedidos do site da app.
 
 ## Instalar (uma vez)
@@ -72,7 +72,7 @@ Depois de cada mudança, volte a publicar com `npm run deploy` (na pasta `worker
 
 - **Workers:** 100 000 pedidos por dia.
 - **KV (a cache):** 100 000 leituras e 1 000 escritas por dia. Cada pesquisa nova escreve uma vez por loja e mais uma no contador diário. Isto dá cerca de 200 pesquisas novas por dia. Se as escritas acabarem, as pesquisas continuam a funcionar, mas deixam de ser guardadas até ao dia seguinte. Nessa altura vale a pena o plano pago, que custa $5 por mês.
-- **Apify:** cerca de $0.10 por pesquisa nova às 4 lojas. As pesquisas que vêm da cache não custam nada.
+- **Apify:** cerca de $0.12 por pesquisa nova às 5 lojas. As pesquisas que vêm da cache não custam nada.
 
 ## Ver o que se passa
 

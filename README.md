@@ -1,19 +1,19 @@
 # 🐑 GrocerSheep
 
-Lista de compras que encontra o preço mais barato de cada produto no **Tesco**, **Asda**, **Morrisons** e **Sainsbury's**.
+Lista de compras que encontra o preço mais barato de cada produto no **Tesco**, **Asda**, **Morrisons**, **Sainsbury's** e **Aldi**.
 
 Developed by **[Chlozh Digital](https://www.chlozh.com/en/)**.
 
 ## Funcionalidades
 
-- **Pesquisa** em simultâneo nos 4 supermercados, com filtro por loja.
-- **Leitor de código de barras** (botão "Scan"): lê o código com a câmara, procura o nome do produto no [Open Food Facts](https://world.openfoodfacts.org) (gratuito) e pesquisa esse nome nas 4 lojas. Funciona melhor com produtos de marca; marcas próprias e frescos podem não estar na base de dados.
+- **Pesquisa** em simultâneo nos 5 supermercados, com filtro por loja.
+- **Leitor de código de barras** (botão "Scan"): lê o código com a câmara, procura o nome do produto no [Open Food Facts](https://world.openfoodfacts.org) (gratuito) e pesquisa esse nome nas lojas seleccionadas. Funciona melhor com produtos de marca; marcas próprias e frescos podem não estar na base de dados.
 - **Histórico de pesquisas** ("Recent searches"): as últimas pesquisas aparecem por baixo da caixa de pesquisa. Um toque repete a pesquisa, o × apaga-a e "Clear" apaga tudo. É sincronizado entre aparelhos, tal como a lista.
 - **Ordenação** por preço ou por preço unitário (£/kg, £/litre, por unidade).
 - **Selecção** com caixa de verificação e botão "Add to list".
-- **Lista de compras** com separadores por loja (All / Tesco / Sainsbury's / Asda / Morrisons). Tem quantidades, opção de marcar como comprado, subtotal por loja e total.
+- **Lista de compras** com separadores por loja (All / Tesco / Sainsbury's / Asda / Morrisons / Aldi). Tem quantidades, opção de marcar como comprado, subtotal por loja e total.
 - **Importar uma lista** (página List → "Import a list"): cola-se uma lista de outra app, um produto por linha (por exemplo "2 milk" ou "milk x2"). A app procura cada produto nas lojas e propõe o de melhor valor; depois pode trocar, desmarcar ou mudar a quantidade antes de adicionar. Cada produto custa cerca de $0.06 no Apify (só traz os 5 melhores resultados por loja).
-- **Cartões de fidelização**: Tesco Clubcard, Nectar (Sainsbury's), Asda Rewards e Morrisons More Card. Os preços com cartão são aplicados automaticamente.
+- **Cartões de fidelização**: Tesco Clubcard, Nectar (Sainsbury's), Asda Rewards e Morrisons More Card. Os preços com cartão são aplicados automaticamente. O Aldi não tem cartão.
 - **Sincronização** dos cartões, da lista e do histórico entre telefone e PC, através da sua conta Apify.
 - **Instalável no telefone** (PWA): ícone no ecrã inicial e ecrã inteiro.
 
@@ -29,7 +29,7 @@ A app é um site estático: tudo corre no browser, sem servidor próprio. Está 
 
 - **Estatísticas de visitas:** Cloudflare Web Analytics, sem cookies. Os números estão no painel do Cloudflare → Analytics & Logs → Web Analytics → brunocacete.github.io.
 
-**Custo:** cerca de $0.10 por pesquisa nova às 4 lojas. Os resultados ficam em cache no aparelho durante 1 hora, por isso repetir a mesma pesquisa não custa nada. A sincronização é praticamente gratuita.
+**Custo:** cerca de $0.12 por pesquisa nova às 5 lojas. Os resultados ficam em cache no aparelho durante 1 hora, por isso repetir a mesma pesquisa não custa nada. A sincronização é praticamente gratuita.
 
 ## Testar no PC
 

@@ -61,8 +61,8 @@ const CATALOGUE = [
   ['persil', '🧺', 'Persil Bio Laundry Washing Liquid 38 Washes', '1.026L', 7.50, false, 'detergente roupa'],
 ];
 
-const OWN_LABEL = { tesco: 'Tesco', sainsburys: "Sainsbury's", asda: 'ASDA', morrisons: 'Morrisons' };
-const STORE_FACTOR = { tesco: 1.0, sainsburys: 1.03, asda: 0.97, morrisons: 1.01 };
+const OWN_LABEL = { tesco: 'Tesco', sainsburys: "Sainsbury's", asda: 'ASDA', morrisons: 'Morrisons', aldi: 'Aldi' };
+const STORE_FACTOR = { tesco: 1.0, sainsburys: 1.03, asda: 0.97, morrisons: 1.01, aldi: 0.9 };
 
 function hash(str) {
   let h = 2166136261;
@@ -87,7 +87,7 @@ function buildProducts() {
       let loyaltyPrice = null;
       let wasPrice = null;
       let promotionText = null;
-      if (h % 4 === 0) {
+      if (priceLabel && h % 4 === 0) {
         loyaltyPrice = shelfPrice(price * (0.72 + (h % 9) / 100), h >> 3);
         if (loyaltyPrice >= price) loyaltyPrice = round2(price - 0.25);
         promotionText = `${priceLabel} £${loyaltyPrice.toFixed(2)}`;

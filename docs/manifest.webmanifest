@@ -1,7 +1,7 @@
 {
   "name": "GrocerSheep",
   "short_name": "GrocerSheep",
-  "description": "Find the cheapest price at Tesco, Asda, Morrisons and Sainsbury's. Developed by Chlozh Digital.",
+  "description": "Find the cheapest price at Tesco, Asda, Morrisons, Sainsbury's and Aldi. Developed by Chlozh Digital.",
   "lang": "en-GB",
   "id": "./",
   "start_url": "./#/search",

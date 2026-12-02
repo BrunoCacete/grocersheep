@@ -1,11 +1,11 @@
 // GrocerSheep — runs entirely in the browser (static hosting, e.g. GitHub Pages).
 // Developed by Chlozh Digital.
-import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=16';
-import { unitText } from './js/units.js?v=16';
-import { searchDemo } from './js/demo.js?v=16';
-import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=16';
-import * as apify from './js/apify.js?v=16';
-import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=16';
+import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=17';
+import { unitText } from './js/units.js?v=17';
+import { searchDemo } from './js/demo.js?v=17';
+import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=17';
+import * as apify from './js/apify.js?v=17';
+import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=17';
 
 // ================= Storage helpers =================
 const LS = {
@@ -808,7 +808,7 @@ function renderAccount() {
     $('#connected-name').textContent = `Connected as ${state.auth.username}`;
     renderSyncStatus();
   }
-  $('#cards').innerHTML = STORES.map((s) => {
+  $('#cards').innerHTML = STORES.filter((s) => s.cardName).map((s) => {
     const num = state.profile.cards[s.id];
     return `
       <div class="loyalty" style="--c:${s.color}" data-store="${s.id}">
@@ -1042,6 +1042,14 @@ function init() {
   if (year) year.textContent = new Date().getFullYear();
   state.stores = (state.stores || STORE_IDS).filter((s) => STORE_IDS.includes(s));
   if (!state.stores.length) state.stores = [...STORE_IDS];
+  // A supermarket added in an update is switched on once for people who had saved a selection.
+  const seen = LS.get('gs_stores_seen', ['tesco', 'sainsburys', 'asda', 'morrisons']);
+  const added = STORE_IDS.filter((s) => !seen.includes(s) && !state.stores.includes(s));
+  if (added.length) {
+    state.stores.push(...added);
+    LS.set('gs_stores', state.stores);
+  }
+  LS.set('gs_stores_seen', STORE_IDS);
   bindEvents();
   bindImport();
   renderStoreFilters();

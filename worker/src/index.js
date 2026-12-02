@@ -13,7 +13,7 @@
 //      GET /health  →  { ok: true }
 
 const ACTOR = 'yappman~uk-supermarket-price-scraper';
-const STORES = ['tesco', 'sainsburys', 'asda', 'morrisons'];
+const STORES = ['tesco', 'sainsburys', 'asda', 'morrisons', 'aldi'];
 const PER_STORE = [5, 10]; // 5 for list imports, 10 for normal searches
 const MAX_PER_STORE = 10;
 const CACHE_HOURS = 8; // supermarket prices change at most about once a day

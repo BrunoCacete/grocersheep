@@ -22,6 +22,7 @@
   --sainsburys: #F06C00;
   --asda: #5A9E1A;
   --morrisons: #00563F;
+  --aldi: #1B2F7A;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -43,6 +44,7 @@
     --sainsburys: #FF8A2B;
     --asda: #7CC43A;
     --morrisons: #3DAE84;
+    --aldi: #5B7BD9;
   }
 }
 

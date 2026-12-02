@@ -7,7 +7,7 @@ compatibility_date = "2025-10-01"
 [vars]
 # Websites allowed to use the server (comma-separated, no trailing slash).
 ALLOWED_ORIGINS = "https://brunocacete.github.io,http://localhost:3000"
-# Most Apify runs per day (about $0.10 each for 4 shops). 0 = no daily cap.
+# Most Apify runs per day (about $0.12 each for 5 shops). 0 = no daily cap.
 DAILY_RUN_LIMIT = "150"
 
 # Shared cache. Create it with: npx wrangler kv namespace create CACHE
