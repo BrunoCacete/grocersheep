@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const docs = path.join(__dirname, '..', 'docs');
-const files = ['index.html', 'app.js', 'sw.js'].map((f) => path.join(docs, f));
+const files = ['index.html', 'privacy.html', 'app.js', 'sw.js'].map((f) => path.join(docs, f));
 
 const sw = fs.readFileSync(path.join(docs, 'sw.js'), 'utf8');
 const current = Number((sw.match(/const VERSION = (\d+);/) || [])[1] || 0);

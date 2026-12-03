@@ -19,7 +19,7 @@ Developed by **[Chlozh Digital](https://www.chlozh.com/en/)**.
 
 ## Como funciona
 
-A app é um site estático: tudo corre no browser, sem servidor próprio. Está publicada no **GitHub Pages**, a partir da pasta `docs/`.
+A app é um site estático: tudo corre no browser, sem servidor próprio. Está publicada no **GitHub Pages**, a partir da pasta `docs/`, no endereço **https://grocersheep.chlozh.com**. O domínio está ligado pelo ficheiro `docs/CNAME` e por um registo CNAME `grocersheep` → `brunocacete.github.io` no DNS do chlozh.com, na Hostinger. O endereço antigo, brunocacete.github.io/grocersheep/, redirecciona para o novo. A política de privacidade está em `docs/privacy.html`.
 
 - **Servidor de preços (opcional):** se `SERVER_URL` em `docs/js/apify.js` tiver o endereço do servidor da pasta `worker/`, os preços vêm desse servidor. O servidor tem uma cache partilhada por todos os utilizadores e o seu próprio token Apify, por isso ninguém precisa de token para ver preços reais. As instruções estão em [worker/README.md](worker/README.md).
 - **Preços reais sem servidor:** o browser chama directamente o actor Apify [`yappman/uk-supermarket-price-scraper`](https://apify.com/yappman/uk-supermarket-price-scraper). Os sites dos supermercados bloqueiam pedidos automáticos, por isso a recolha passa pelo Apify.

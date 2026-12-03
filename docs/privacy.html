@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Privacy Policy · GrocerSheep</title>
+  <meta name="description" content="How GrocerSheep handles your data.">
+  <meta name="author" content="Chlozh Digital">
+  <meta name="theme-color" content="#1B6B45">
+  <link rel="icon" type="image/png" href="img/icon-192.png">
+  <link rel="stylesheet" href="styles.css?v=18">
+  <style>
+    .policy { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; line-height: 1.6; }
+    .policy h2 { margin-top: 1.6em; font-size: 1.2rem; }
+    .policy ul { padding-left: 1.2em; }
+    .policy li { margin: .3em 0; }
+    .policy a { color: var(--primary); }
+    .policy .back { display: inline-block; margin-bottom: 16px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="policy">
+    <a class="back" href="./#/search">← Back to GrocerSheep</a>
+    <h1>Privacy Policy</h1>
+    <p class="muted">Last updated: 3 December 2026</p>
+
+    <p>GrocerSheep is a shopping list that compares supermarket prices. It is made by <a href="https://www.chlozh.com/en/" target="_blank" rel="noopener">Chlozh Digital</a>. This page explains what data the app uses and why. In short: you don't need an account, we don't show ads, and we don't sell or share your data.</p>
+
+    <h2>Data kept on your device</h2>
+    <p>The following are saved only in your browser or app on your device:</p>
+    <ul>
+      <li>your shopping list and quantities;</li>
+      <li>your loyalty card numbers, if you add them (used only to show member prices);</li>
+      <li>your recent searches and the supermarkets you choose;</li>
+      <li>recent price results, kept for up to an hour so repeated searches are faster.</li>
+    </ul>
+    <p>We cannot see this data. Clearing the app's data, or uninstalling the app, removes it.</p>
+
+    <h2>Price searches</h2>
+    <p>When you search, the words you type and the supermarkets you choose are sent to the GrocerSheep price server, which runs on Cloudflare. The server fetches current prices through Apify, a data service, and keeps the results for a few hours so that the next person searching for the same thing gets them straight away. These results are not linked to you.</p>
+    <p>To prevent abuse, the server uses your IP address to limit how many new searches can be made per minute. It is not stored with your searches or used for anything else.</p>
+
+    <h2>Optional sync between devices</h2>
+    <p>If you connect your own Apify account in the Account page, your loyalty cards, shopping list and recent searches are also stored in a private storage area in <strong>your</strong> Apify account, so your phone and computer stay in step. Your Apify token stays on your device. We have no access to your Apify account. You can disconnect at any time in the Account page, and delete the "grocersheep" storage in your Apify console.</p>
+
+    <h2>Barcode scanner</h2>
+    <p>The scanner uses your camera only while it is open. Images are read on your device and are never stored or sent anywhere. Only the barcode number is sent to <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, a free product database, to find the product's name.</p>
+
+    <h2>Visit statistics</h2>
+    <p>We use Cloudflare Web Analytics to count visits. It does not use cookies and does not track you across websites; we only see totals such as the number of visits, countries and device types.</p>
+
+    <h2>Other services</h2>
+    <p>Like most websites, the app loads some content from other services, which receive your IP address when they send it: product images from the supermarkets' websites, and fonts from Google Fonts. Links to products open the supermarket's own website, where its own privacy policy applies.</p>
+
+    <h2>Not affiliated with the supermarkets</h2>
+    <p>GrocerSheep is independent. It is not affiliated with, endorsed by or sponsored by Tesco, Sainsbury's, Asda, Morrisons or Aldi. Their names are used only to identify where prices come from. Prices can change; always check the price in the shop.</p>
+
+    <h2>Children</h2>
+    <p>GrocerSheep is not directed at children under 13 and does not knowingly collect their data.</p>
+
+    <h2>Changes and contact</h2>
+    <p>If this policy changes, the new version will be published on this page with a new date. For any question about your data, contact Chlozh Digital through <a href="https://www.chlozh.com/en/" target="_blank" rel="noopener">www.chlozh.com</a>.</p>
+
+    <p class="muted">© <span id="year">2026</span> Chlozh. All rights reserved.</p>
+  </main>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

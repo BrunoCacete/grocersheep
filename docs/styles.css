@@ -408,6 +408,7 @@ body.modal-open { overflow: hidden; }
 .credits a { text-decoration: none; }
 .credits a:hover strong, .credits a:focus-visible strong { text-decoration: underline; }
 .credits .copyright { margin-top: 4px; font-size: .75rem; }
+.credits .copyright a { color: inherit; text-decoration: underline; }
 
 /* ---------- Toast ---------- */
 .toast {
