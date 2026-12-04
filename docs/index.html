@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
   <!-- Opening animation: the sheep runs in from the left while the coin spins. Tap to skip. -->
@@ -119,8 +119,8 @@
         <span>List</span><em id="list-count" class="badge hidden">0</em>
       </a>
       <a href="#/account" data-nav="account">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-        <span id="account-label">Account</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg>
+        <span id="account-label">Cards</span>
       </a>
     </nav>
   </header>
@@ -184,6 +184,7 @@
         <h1>My shopping list</h1>
         <button type="button" class="btn ghost small import-btn" data-open-import><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg> Import a list</button>
         <div class="list-actions">
+          <button id="share-list" class="btn primary small"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Share list</button>
           <button id="clear-checked" class="btn ghost small">Remove ticked items</button>
           <button id="clear-all" class="btn ghost small danger">Clear list</button>
         </div>
@@ -196,8 +197,12 @@
 
     <!-- ACCOUNT -->
     <section id="view-account" class="view hidden">
-      <h1>Account</h1>
+      <h1>My cards</h1>
+      <p class="muted">No account or sign-in is needed: your list and cards are saved on this device. Add your loyalty cards to see member prices (Clubcard Prices, Nectar Prices, etc.) applied automatically, with results sorted by those prices.</p>
+      <div id="cards" class="cards-grid"></div>
 
+      <details id="sync-box" class="sync-box">
+        <summary>Sync between devices (optional, for Apify users)</summary>
       <div id="connect-box" class="card">
         <h2>Connect your Apify account</h2>
         <p class="muted" id="connect-intro">GrocerSheep uses your Apify account to fetch live prices from the supermarkets and to keep your loyalty cards and shopping list in sync across your devices. Your token stays on this device only.</p>
@@ -220,10 +225,7 @@
           <button id="disconnect" class="btn ghost small">Disconnect</button>
         </div>
       </div>
-
-      <h2 class="section-title">Loyalty cards</h2>
-      <p class="muted">Add your cards to see member prices (Clubcard Prices, Nectar Prices, etc.) applied automatically, with results sorted by those prices.</p>
-      <div id="cards" class="cards-grid"></div>
+      </details>
     </section>
   </main>
 
@@ -269,7 +271,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=18"></script>
+  <script type="module" src="app.js?v=19"></script>
   <!-- Cloudflare Web Analytics: counts visits without cookies -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ac2b35b9428a4f19b712677b1833bb7f"}'></script>
 </body>

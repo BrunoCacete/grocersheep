@@ -81,3 +81,16 @@ export function pickBest(query, products, limit = 8) {
   rest.sort((a, b) => b.score - a.score || value(a, b));
   return { items: [...good, ...rest].slice(0, limit).map((s) => s.p), exact: top >= 0.999 };
 }
+
+// Shops answer an unknown product with loosely related items (a Chilean wine brings back
+// "Aberdeen Angus" burgers). Keeps only the products that share words with the search:
+// those matching at least half of the words when any do, otherwise the best partial matches.
+export function relevantOnly(query, products) {
+  const q = words(query);
+  if (!q.length) return products;
+  const scored = products.map((p) => ({ p, score: relevance(q, `${p.name} ${p.packSize || ''}`) }));
+  const top = Math.max(0, ...scored.map((s) => s.score));
+  if (top === 0) return [];
+  const min = top >= 0.5 ? 0.5 : top;
+  return scored.filter((s) => s.score >= min - 0.001).map((s) => s.p);
+}

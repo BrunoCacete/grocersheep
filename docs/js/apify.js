@@ -28,7 +28,7 @@ async function call(token, path, { method = 'GET', body, timeoutMs = 30000 } = {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    if (res.status === 401 || res.status === 403) throw Object.assign(new Error('Your Apify token was not accepted. Please check it in Account.'), { auth: true });
+    if (res.status === 401 || res.status === 403) throw Object.assign(new Error('Your Apify token was not accepted. Please check it on the Cards page.'), { auth: true });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`Apify returned an error (${res.status}). Please try again.`);
     const text = await res.text();

@@ -1,11 +1,11 @@
 // GrocerSheep — runs entirely in the browser (static hosting, e.g. GitHub Pages).
 // Developed by Chlozh Digital.
-import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=18';
-import { unitText } from './js/units.js?v=18';
-import { searchDemo } from './js/demo.js?v=18';
-import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=18';
-import * as apify from './js/apify.js?v=18';
-import { parseList, pickBest, MAX_IMPORT } from './js/importer.js?v=18';
+import { STORES, STORE_IDS, storeOf } from './js/stores.js?v=19';
+import { unitText } from './js/units.js?v=19';
+import { searchDemo } from './js/demo.js?v=19';
+import { canScan, scanBarcode, lookupBarcode } from './js/scanner.js?v=19';
+import * as apify from './js/apify.js?v=19';
+import { parseList, pickBest, relevantOnly, MAX_IMPORT } from './js/importer.js?v=19';
 
 // ================= Storage helpers =================
 const LS = {
@@ -277,9 +277,12 @@ async function search(q) {
   let warning = null;
   let products = null;
   let provider = 'demo';
+  state.unrelated = 0;
   if (hasLive()) {
     try {
-      products = await fetchLive(q, stores);
+      const live = await fetchLive(q, stores);
+      products = relevantOnly(q, live);
+      state.unrelated = live.length - products.length;
       provider = 'apify';
     } catch (e) {
       warning = `${e.message} Showing demo prices instead.`;
@@ -361,7 +364,9 @@ function renderResults() {
     $('#results-head').classList.add('hidden');
     $('#sort-note').classList.add('hidden');
     empty.classList.remove('hidden');
-    empty.innerHTML = `<span class="big">🐑</span>We couldn't find “${esc(state.lastQuery)}”. Try another term, e.g. <i>milk</i>, <i>eggs</i> or <i>bread</i>.`;
+    empty.innerHTML = state.unrelated
+      ? `<span class="big">🐑</span>None of the supermarkets seem to sell “${esc(state.lastQuery)}” online. They only suggested unrelated products. Try a shorter or more general name, e.g. <i>Chilean red wine</i>.`
+      : `<span class="big">🐑</span>We couldn't find “${esc(state.lastQuery)}”. Try another term, e.g. <i>milk</i>, <i>eggs</i> or <i>bread</i>.`;
     return;
   }
   empty.classList.add('hidden');
@@ -473,6 +478,47 @@ function updateListCount() {
   b.classList.toggle('hidden', n === 0);
 }
 
+// The list as plain text for WhatsApp, SMS or e-mail: grouped by shop, with prices.
+// Follows the shop tab that is open; items already ticked are left out unless all are.
+function listText() {
+  const all = state.profile.list.filter((i) => state.tab === 'all' || i.store === state.tab);
+  const items = all.some((i) => !i.checked) ? all.filter((i) => !i.checked) : all;
+  const lines = ['🐑 My shopping list'];
+  let total = 0;
+  for (const s of STORES) {
+    const group = items.filter((i) => i.store === s.id);
+    if (!group.length) continue;
+    lines.push('', `🛒 ${s.name}`);
+    for (const i of group) {
+      const cost = effectiveOf(i) * i.qty;
+      total += cost;
+      const pack = i.packSize && !i.name.includes(i.packSize) ? ` ${i.packSize}` : '';
+      lines.push(`• ${i.qty > 1 ? `${i.qty} × ` : ''}${i.name}${pack} — ${gbp(cost)}`);
+    }
+  }
+  lines.push('', `Total: ${gbp(total)}`, '', 'Made with GrocerSheep · https://grocersheep.chlozh.com');
+  return lines.join('\n');
+}
+
+async function shareList() {
+  if (!state.profile.list.length) return toast('Your list is empty');
+  const text = listText();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'My shopping list', text });
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return; // the user closed the share sheet
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('List copied. Paste it into WhatsApp, a message or an e-mail.');
+  } catch {
+    window.prompt('Copy your list:', text);
+  }
+}
+
 function renderList() {
   const items = state.profile.list;
   const stores = STORES.filter((s) => items.some((i) => i.store === s.id));
@@ -488,7 +534,7 @@ function renderList() {
   ].join('');
   tabs.classList.toggle('hidden', !items.length);
 
-  $('#list-guest-note').classList.toggle('hidden', !!state.auth || !items.length);
+  $('#list-guest-note').classList.toggle('hidden', !!state.auth || apify.hasServer || !items.length);
   $('.list-actions').classList.toggle('hidden', !items.length);
 
   const body = $('#list-body');
@@ -800,8 +846,9 @@ function renderSyncStatus() {
 function renderAccount() {
   const connected = !!state.auth;
   if (apify.hasServer) {
-    $('#connect-intro').textContent = 'Live prices work without an account. Connect your Apify account to keep your loyalty cards, shopping list and recent searches in sync between your phone and computer. Your token stays on this device only.';
+    $('#connect-intro').textContent = 'Not needed to use GrocerSheep. Only if you have your own Apify account: connect it to keep your loyalty cards, shopping list and recent searches in step between your phone and computer. Your token stays on this device only.';
   }
+  if (connected) $('#sync-box').open = true;
   $('#connect-box').classList.toggle('hidden', connected);
   $('#connected-box').classList.toggle('hidden', !connected);
   if (connected) {
@@ -910,6 +957,8 @@ function bindEvents() {
     saveProfile();
     renderList();
   });
+
+  $('#share-list').addEventListener('click', shareList);
 
   $('#clear-checked').addEventListener('click', () => {
     const n = state.profile.list.filter((i) => i.checked).length;

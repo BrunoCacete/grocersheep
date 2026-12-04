@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.chlozh.grocersheep",
+      "sha256_cert_fingerprints": [
+        "0F:D4:FE:F9:C5:47:0A:4E:87:7A:74:97:11:BF:DE:64:8F:0E:CE:D4:CA:90:88:29:1F:64:28:0D:06:4C:8D:FC"
+      ]
+    }
+  }
+]

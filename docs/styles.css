@@ -273,7 +273,8 @@ body.modal-open { overflow: hidden; }
 
 /* ---------- List ---------- */
 .list-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.list-actions { display: flex; gap: 8px; }
+.list-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+#share-list { display: inline-flex; align-items: center; gap: 6px; }
 .store-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .store-tab {
   font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap;
@@ -446,3 +447,9 @@ body.modal-open { overflow: hidden; }
   .list-item .qty { grid-column: 3; grid-row: 1; }
   .list-item .icon-btn { grid-column: 3; grid-row: 2; justify-self: end; }
 }
+
+/* Optional Apify sync, tucked away under the loyalty cards. */
+.sync-box { margin-top: 28px; }
+.sync-box > summary { cursor: pointer; font-weight: 700; color: var(--muted); padding: 8px 0; }
+.sync-box > summary:hover { color: var(--text); }
+.sync-box[open] > summary { margin-bottom: 12px; }
